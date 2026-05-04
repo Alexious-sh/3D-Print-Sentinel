@@ -1,23 +1,34 @@
-'''
-This file is adapted from the opico-server project (formally known as Spaghetti Detective).
-Link: https://github.com/TheSpaghettiDetective/obico-server/tree/release
-'''
-
 #!python3
 
 # pylint: disable=R, W0401, W0614, W0703
+from enum import Enum
 from lib.meta import Meta
 from os import path
-from lib.onnx import OnnxNet
 
 alt_names = None
+
+darknet_ready = True
+try:
+    from lib.darknet import YoloNet
+except Exception as e:
+    print(f'Error during importing YoloNet! - {e}')
+    darknet_ready = False
+
 onnx_ready = True
+try:
+    from lib.onnx import OnnxNet
+except Exception as e:
+    print(f'Error during importing OnnxNet! - {e}')
+    onnx_ready = False
+
 
 def load_net(config_path, meta_path, weights_path=None):
+
     def try_loading_net(net_config_priority):
         for net_config in net_config_priority:
             weights = net_config['weights_path']
             use_gpu = net_config['use_gpu']
+
             net_main = None
             try:
                 print(f'----- Trying to load weights: {weights} - use_gpu = {use_gpu} -----')
@@ -25,8 +36,15 @@ def load_net(config_path, meta_path, weights_path=None):
                     if not onnx_ready:
                         raise Exception('Not loading ONNX net due to previous import failure. Check earlier log for errors.')
                     net_main = OnnxNet(weights, meta_path, use_gpu)
+
+                elif weights.endswith(".darknet"):
+                    if not darknet_ready:
+                        raise Exception('Not loading darknet net due to previous import failure. Check earlier log for errors.')
+                    net_main = YoloNet(weights, meta_path, config_path, use_gpu)
+
                 else:
                     raise Exception(f'Can not recognize net from weights file surfix: {weights}')
+
                 print('Succeeded!')
                 return net_main
             except Exception as e:
@@ -38,6 +56,8 @@ def load_net(config_path, meta_path, weights_path=None):
 
     model_dir = path.join(path.dirname(path.realpath(__file__)), '..', 'model')
     net_config_priority = [
+            dict(weights_path=path.join(model_dir, 'model-weights.darknet'), use_gpu=True),
+            dict(weights_path=path.join(model_dir, 'model-weights.darknet'), use_gpu=False),
             dict(weights_path=path.join(model_dir, 'model-weights.onnx'), use_gpu=True),
             dict(weights_path=path.join(model_dir, 'model-weights.onnx'), use_gpu=False),
         ]

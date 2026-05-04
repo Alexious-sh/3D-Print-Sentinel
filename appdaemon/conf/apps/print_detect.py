@@ -22,7 +22,8 @@ class PrintDetect(ad.ADBase):
         # paths to the model files
         self.model_cfg = "/conf/model/model.cfg"
         self.model_meta = "/conf/model/model.meta"
-        self.model_weights = "/conf/model/model-weights-5a6b1be1fa.onnx"
+        #self.model_weights = "/conf/model/model-weights-5a6b1be1fa.onnx"
+        self.model_weights = "/conf/model/model-weights-ef79dacfd0051ab526f3002d5f5f9912.darknet"
         
         self.warmup_complete = False # flag to check if the printer has warmed up
         

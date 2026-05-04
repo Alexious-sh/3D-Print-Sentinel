@@ -124,7 +124,7 @@ class PrintDetect(ad.ADBase):
         arr = np.asarray(bytearray(response.raw.read()), dtype=np.uint8)
         cv2_img = cv2.imdecode(arr, -1)
         return cv2_img
-    
+
     def perform_detection(self) -> int:
         """
         Take a snapshot of the print job and run the detection model on the image.
@@ -133,7 +133,11 @@ class PrintDetect(ad.ADBase):
             int: The number of issues detected. 0 if a snapshot could not be taken.
         """
         self.print_camera.call_service("snapshot", filename="/media/snapshot.jpg")
-        custom_image_bgr = self.get_camera_snapshot()
+        for _ in range(20):  # up to ~2 seconds
+            custom_image_bgr = self.get_camera_snapshot()
+            if custom_image_bgr is not None:
+                break
+            time.sleep(0.1)
         if custom_image_bgr is None:
             self.adapi.log("Failed to get camera snapshot, skipping detection for this cycle.")
             return 0

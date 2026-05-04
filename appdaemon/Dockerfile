@@ -1,5 +1,5 @@
 # Use Python 3.11 with Slim base image
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 # Set working directory
 WORKDIR /usr/src/app

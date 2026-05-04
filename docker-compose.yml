@@ -45,6 +45,8 @@ services:
     build: ./appdaemon
     env_file: .env
     restart: unless-stopped
+    volumes:
+      - CHANGE_TO_COMPOSE_DATA_PATH/3D-Print-Sentinel/model:/conf/model
     networks:
       homeassistant_network:
         ipv4_address: 172.25.0.6
